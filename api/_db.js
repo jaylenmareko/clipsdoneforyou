@@ -117,6 +117,10 @@ function ensureSchema() {
       );
       CREATE INDEX IF NOT EXISTS agent_claims_keyhash_idx ON agent_claims(api_key_hash);
       CREATE INDEX IF NOT EXISTS agent_claims_ip_idx ON agent_claims(ip, created_at);
+      -- agent-first: register creates a placeholder (paused, bank-everything)
+      -- account the agent works against before any human claims. On signup the
+      -- placeholder's clips/jobs transfer to the human. (see api/agents.js)
+      ALTER TABLE agent_claims ADD COLUMN IF NOT EXISTS placeholder_user_id text;
       -- per-channel conversations: every message belongs to one conversation
       -- ('all' = All channels, or 'platform:handle' = a channel). Existing rows
       -- migrate to 'all' via the default.

@@ -37,10 +37,20 @@ module.exports = async (req, res) => {
     if (/^agt_[A-Za-z0-9]+$/.test(ref)) {
       try {
         const bound = await q(
-          'UPDATE agent_claims SET user_id = $1, claimed_at = now() WHERE code = $2 AND user_id IS NULL AND revoked = false RETURNING code',
+          'UPDATE agent_claims SET user_id = $1, claimed_at = now() WHERE code = $2 AND user_id IS NULL AND revoked = false RETURNING code, placeholder_user_id',
           [id, ref]);
         if (bound.rows.length) {
           await q('UPDATE users SET referred_by_agent = $1 WHERE id = $2', [ref, id]);
+          // Transfer the agent's pre-made work (banked clips + queued jobs) from
+          // the placeholder account to this real human, then retire the
+          // placeholder's channel so it can never post. The placeholder user row
+          // is left in place (merged), only its channel is removed.
+          const pid = bound.rows[0].placeholder_user_id;
+          if (pid && pid !== id) {
+            await q('UPDATE clips SET user_id = $1 WHERE user_id = $2', [id, pid]);
+            await q('UPDATE jobs  SET user_id = $1 WHERE user_id = $2', [id, pid]);
+            await q('DELETE FROM channel_settings WHERE user_id = $1', [pid]);
+          }
         }
       } catch (e) { /* claim binding is best-effort; the account still succeeds */ }
     }
