@@ -45,6 +45,9 @@ async function authClaim(req) {
 const mapClip = (c) => ({
   title: c.title, url: c.url, video_url: c.video_url, thumbnail_url: c.thumbnail_url,
   media_pending: !c.video_url,
+  // Provenance v1 — the row's stored object, EXACTLY as persisted (fields never
+  // renamed/filtered/reordered; nulls preserved). Missing column/row → null.
+  provenance: c.provenance == null ? null : c.provenance,
 });
 
 module.exports = async (req, res) => {
@@ -104,7 +107,7 @@ module.exports = async (req, res) => {
         q("SELECT handle FROM channel_settings WHERE user_id = $1 AND handle IS NOT NULL ORDER BY platform LIMIT 1", [effId]),
         q("SELECT count(*)::int AS n FROM clips WHERE user_id = $1 AND status <> 'deleted'", [effId]),
         q("SELECT count(*)::int AS n FROM clips WHERE user_id = $1 AND status = 'posted'", [effId]),
-        q("SELECT COALESCE(NULLIF(title,''), source_title) AS title, url, video_url, thumbnail_url FROM clips WHERE user_id = $1 AND status <> 'deleted' ORDER BY COALESCE(posted_at, created_at) DESC, id DESC LIMIT 10", [effId]),
+        q("SELECT COALESCE(NULLIF(title,''), source_title) AS title, url, video_url, thumbnail_url, provenance FROM clips WHERE user_id = $1 AND status <> 'deleted' ORDER BY COALESCE(posted_at, created_at) DESC, id DESC LIMIT 10", [effId]),
       ]);
       const plan = (u.rows[0] && u.rows[0].plan) || 'free';
       const clipsMade = made.rows[0].n;
@@ -177,7 +180,7 @@ module.exports = async (req, res) => {
         q("SELECT count(*)::int AS n FROM clips WHERE user_id = $1 AND status = 'posted'", [effId]),
         q("SELECT count(*)::int AS n FROM clips WHERE user_id = $1 AND status <> 'deleted'", [effId]),
         q("SELECT count(*)::int AS n FROM clips WHERE user_id = $1 AND status = 'posted' AND posted_at > now() - interval '7 days'", [effId]),
-        q("SELECT COALESCE(NULLIF(title,''), source_title) AS title, url, video_url, thumbnail_url FROM clips WHERE user_id = $1 AND status <> 'deleted' AND created_at > now() - interval '7 days' ORDER BY created_at DESC LIMIT 50", [effId]),
+        q("SELECT COALESCE(NULLIF(title,''), source_title) AS title, url, video_url, thumbnail_url, provenance FROM clips WHERE user_id = $1 AND status <> 'deleted' AND created_at > now() - interval '7 days' ORDER BY created_at DESC LIMIT 50", [effId]),
       ]);
       const plan = (u.rows[0] && u.rows[0].plan) || 'free';
       const clipsMade = made.rows[0].n;

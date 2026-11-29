@@ -1,0 +1,20 @@
+{
+  "name": "ClipsDoneForYou",
+  "description": "AI video editing service that turns a creator's own long YouTube videos into Shorts. Agent-first: an agent registers, submits videos, and receives finished clips with per-clip provenance. The human is only needed to claim the account and pay after the 10 free clips.",
+  "url": "https://www.clipsdoneforyou.com",
+  "documentation_url": "https://www.clipsdoneforyou.com/llms-full.txt",
+  "agents_page": "https://www.clipsdoneforyou.com/agents",
+  "api_base_url": "https://www.clipsdoneforyou.com/api/agents",
+  "mcp_server_repo": "https://github.com/jaylenmareko/clipsdoneforyou-mcp",
+  "mcp_glama_listing": "https://glama.ai/mcp/servers/jaylenmareko/clipsdoneforyou-mcp",
+  "clawhub_skill": "clipsdoneforyou",
+  "capabilities": [
+    "agent_registration",
+    "submit_source_video",
+    "watch_channel",
+    "status_polling",
+    "performance_report",
+    "per_clip_provenance"
+  ],
+  "support_email": "support@clipsdoneforyou.com"
+}

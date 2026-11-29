@@ -91,6 +91,10 @@ function ensureSchema() {
       -- a playable https URL for the rendered clip (engine-hosted mp4), so the
       -- Clips tab can show a real video player per card like the clip machine.
       ALTER TABLE clips ADD COLUMN IF NOT EXISTS video_url text;
+      -- Provenance v1: the engine persists a per-clip provenance object here
+      -- (source ids/hashes, in/out seconds, settings, output hash, tool, etc).
+      -- Added defensively so the agent API can read it even before a backfill.
+      ALTER TABLE clips ADD COLUMN IF NOT EXISTS provenance jsonb;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS journey jsonb NOT NULL DEFAULT '{}'::jsonb;
       -- Stripe billing (test pass): the active subscription, a one-time DFY
       -- purchase flag, and a past-due flag set on a failed invoice.
