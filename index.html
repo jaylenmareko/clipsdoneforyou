@@ -60,6 +60,10 @@
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
   .hero h1{font-size:clamp(40px,6.4vw,62px);line-height:1.03;letter-spacing:-.04em;font-weight:850}
   .hero p{font-size:clamp(17px,2.2vw,20px);color:var(--mut);margin:20px auto 30px;max-width:540px;letter-spacing:-.01em}
+  .hero-points{list-style:none;margin:20px auto 30px;padding:0;max-width:540px;display:inline-block;text-align:left}
+  .hero-points li{position:relative;padding-left:28px;font-size:clamp(16px,2vw,18.5px);color:var(--ink-2);margin:0 0 12px;letter-spacing:-.01em;line-height:1.5}
+  .hero-points li:last-child{margin:0}
+  .hero-points li::before{content:"";position:absolute;left:3px;top:.52em;width:9px;height:9px;border-radius:50%;background:var(--coral)}
   .hero .cta-row{display:flex;flex-direction:column;align-items:center;gap:12px}
   .hero .note{font-size:13.5px;color:var(--mut-2)}
   .compat{display:flex;align-items:center;gap:13px;margin-top:4px;color:var(--mut-2);flex-wrap:wrap;justify-content:center}
@@ -431,7 +435,11 @@
 <div class="wrap hero">
   <div class="eyebrow reveal"><span class="pip"></span>AI video editing for creators</div>
   <h1 class="reveal">One long video in. Fresh clips out — every day.</h1>
-  <p class="reveal">Connect your channels once. Our AI finds the best moments in your videos, edits them into ready-to-post clips, and publishes them to your channels on the schedule you set. Steer it all from chat.</p>
+  <ul class="hero-points reveal">
+    <li>Connect once — then just chat to steer it</li>
+    <li>Our AI finds your best moments and edits them into clips</li>
+    <li>Publishes them to your channels for you.</li>
+  </ul>
   <div class="cta-row reveal">
     <a class="btn coral lg" data-wiz>Start free — 10 clips on us <span class="ar">→</span></a>
     <div class="compat">
