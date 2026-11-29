@@ -739,6 +739,7 @@
     authContinue.disabled=true;var label=authContinue.innerHTML;authContinue.textContent='…';
     var path=authMode==='signup'?'/api/signup':'/api/login';
     var payload={email:email,password:pass};
+    if(authMode==='signup'&&CDFY_REF)payload.ref=CDFY_REF;
     api(path,'POST',payload).then(function(res){
       authContinue.disabled=false;authContinue.innerHTML=label;
       if(res.status===200){return refreshState().then(function(){if(authMode==='login'){closeModal();enterAppFlow(entryTab());}else{show(2);}});}
@@ -1503,11 +1504,21 @@
   // Bootstrap — restore session on load
   // =========================================================
   var qp=new URLSearchParams(location.search);
+  // Agent claim link: /claim/<code> (rewritten to the SPA) or ?ref=<code>. Capture
+  // the code, remember it across the signup POST, then strip it from the URL.
+  var CDFY_REF=(function(){
+    var m=(location.pathname||'').match(/^\/claim\/([A-Za-z0-9_]+)/);
+    var code=(m&&m[1])||qp.get('ref')||ssGet('cdfy_ref')||'';
+    if(/^agt_[A-Za-z0-9]+$/.test(code)){ssSet('cdfy_ref',code);return code;}
+    return '';
+  })();
+  if(/^\/claim\//.test(location.pathname||'')){try{history.replaceState(null,'','/'+(location.hash||''));}catch(e){}}
   refreshState().then(function(){
     var isReturn=qp.get('connect_return')||qp.get('connect_status');
     var billing=qp.get('billing');
     if(!(S&&S.authenticated)){
       if(isReturn||billing){try{history.replaceState(null,'',location.pathname);}catch(e){}}
+      if(CDFY_REF){openModal('signup');}   // arrived via an agent connect link → start signup
       return;
     }
     var gateActive=ssGet('cdfy_gate_active')==='1';

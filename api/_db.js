@@ -100,6 +100,23 @@ function ensureSchema() {
       -- Paddle Billing (merchant of record; replaces Stripe)
       ALTER TABLE users ADD COLUMN IF NOT EXISTS paddle_customer_id text;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS paddle_subscription_id text;
+      -- Agent API: a claim is an agent-owned registration that binds to one user
+      -- account on signup. api_key_hash is SHA-256 of the key (key never stored).
+      -- ip is kept only for registration rate-limiting. (see api/agents.js)
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_agent text;
+      CREATE TABLE IF NOT EXISTS agent_claims (
+        code          text PRIMARY KEY,
+        api_key_hash  text NOT NULL,
+        agent_name    text,
+        contact       text,
+        user_id       text,
+        ip            text,
+        created_at    timestamptz NOT NULL DEFAULT now(),
+        claimed_at    timestamptz,
+        revoked       boolean NOT NULL DEFAULT false
+      );
+      CREATE INDEX IF NOT EXISTS agent_claims_keyhash_idx ON agent_claims(api_key_hash);
+      CREATE INDEX IF NOT EXISTS agent_claims_ip_idx ON agent_claims(ip, created_at);
       -- per-channel conversations: every message belongs to one conversation
       -- ('all' = All channels, or 'platform:handle' = a channel). Existing rows
       -- migrate to 'all' via the default.

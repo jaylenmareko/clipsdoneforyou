@@ -30,6 +30,21 @@ module.exports = async (req, res) => {
     await q("INSERT INTO users(id, first_name, email, password_hash) VALUES ($1,'',$2,$3)",
       [id, em, hash]);
 
+    // Agent claim binding: if this signup came through an agent's connect link
+    // (/claim/<code>), bind that claim to the new account — first come only, so
+    // a code that is already claimed is ignored. Never block signup on this.
+    const ref = typeof (req.body && req.body.ref) === 'string' ? req.body.ref.trim() : '';
+    if (/^agt_[A-Za-z0-9]+$/.test(ref)) {
+      try {
+        const bound = await q(
+          'UPDATE agent_claims SET user_id = $1, claimed_at = now() WHERE code = $2 AND user_id IS NULL AND revoked = false RETURNING code',
+          [id, ref]);
+        if (bound.rows.length) {
+          await q('UPDATE users SET referred_by_agent = $1 WHERE id = $2', [ref, id]);
+        }
+      } catch (e) { /* claim binding is best-effort; the account still succeeds */ }
+    }
+
     const token = await createSession(id);
     setSessionCookie(res, token);
     res.status(200).json({ ok: true, user: { id, email: em, plan: 'free' } });

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/agents/:action", "destination": "/api/agents?action=:action" },
+    { "source": "/claim/:code", "destination": "/" }
+  ]
+}
